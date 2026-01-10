@@ -1,0 +1,12 @@
+[package]
+name = "plugins"
+version = "0.1.0"
+edition = "2021"
+
+# Plugin registration - wires systems to Bevy app
+# Changes here are rare after initial setup
+
+[dependencies]
+bevy = { workspace = true }
+game_core = { path = "../game_core" }
+systems = { path = "../systems" }

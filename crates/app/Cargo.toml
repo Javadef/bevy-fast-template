@@ -1,0 +1,13 @@
+[package]
+name = "app"
+version = "0.1.0"
+edition = "2021"
+
+# Minimal binary - just wires crates together
+# Changes here trigger only this tiny crate to recompile
+
+[dependencies]
+bevy = { workspace = true }
+game_core = { path = "../game_core" }
+systems = { path = "../systems" }
+plugins = { path = "../plugins" }

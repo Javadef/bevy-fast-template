@@ -1,0 +1,10 @@
+[package]
+name = "game_core"
+version = "0.1.0"
+edition = "2021"
+
+# Core types: Resources, Components, States
+# No systems here - changes don't trigger system recompilation
+
+[dependencies]
+bevy = { workspace = true }

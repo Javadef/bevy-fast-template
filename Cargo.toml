@@ -1,0 +1,40 @@
+[workspace]
+resolver = "2"
+members = ["crates/*"]
+
+# All crates share Bevy dependency to avoid duplicate compilation
+[workspace.dependencies]
+bevy = { version = "0.15", default-features = false, features = [
+    "bevy_winit",
+    "bevy_render",
+    "bevy_core_pipeline",
+    "bevy_sprite",
+    "bevy_text",
+    "bevy_ui",
+    "x11",  # Linux: faster than wayland feature
+    "wayland",
+] }
+
+# ============================================================================
+# COMPILE SPEED OPTIMIZATIONS
+# ============================================================================
+
+[profile.dev]
+opt-level = 0           # No optimization - fastest compile
+debug = "line-tables-only"  # Minimal debug info - faster linking
+incremental = true      # Enable incremental compilation
+codegen-units = 256     # More parallel codegen - faster compile, slower runtime
+
+[profile.dev.package."*"]
+opt-level = 3           # Optimize dependencies - they rarely change
+
+# Fast release for testing (not production)
+[profile.release-fast]
+inherits = "release"
+lto = "thin"            # Faster than full LTO
+codegen-units = 16
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
+strip = true

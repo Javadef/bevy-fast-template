@@ -5,14 +5,27 @@ members = ["crates/*"]
 # All crates share Bevy dependency to avoid duplicate compilation
 [workspace.dependencies]
 bevy = { version = "0.15", default-features = false, features = [
+    "default_font",
     "bevy_winit",
     "bevy_render",
     "bevy_core_pipeline",
     "bevy_sprite",
     "bevy_text",
     "bevy_ui",
-    "x11",  # Linux: faster than wayland feature
+    # 3D rendering features for shader-based game
+    "bevy_pbr",
+    "bevy_gltf",
+    "bevy_scene",
+    # Asset loading
+    "bevy_asset",
+    # Platform-specific
+    "x11",
     "wayland",
+    # Shader hot reloading (requires multi_threaded)
+    "multi_threaded",
+    "file_watcher",
+    # HDR for better lighting
+    "tonemapping_luts",
 ] }
 
 # ============================================================================

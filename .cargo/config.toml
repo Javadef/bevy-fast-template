@@ -2,9 +2,13 @@
 # LINKER OPTIMIZATIONS (stable Rust compatible)
 # ============================================================================
 
-# Windows: Use rust-lld for faster linking (included with Rust)
+# Windows: Use rust-lld + AVX2 for faster linking and SIMD
 [target.x86_64-pc-windows-msvc]
 linker = "rust-lld.exe"
+rustflags = [
+    "-C", "target-cpu=native",      # Optimize for YOUR specific CPU
+    "-C", "target-feature=+avx2",   # Enable AVX2 SIMD instructions
+]
 
 # Linux: Use mold linker (install: sudo apt install mold)
 [target.x86_64-unknown-linux-gnu]

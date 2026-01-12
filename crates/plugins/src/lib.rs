@@ -2,7 +2,10 @@
 //! Thin wiring layer - rarely changes after setup.
 
 use bevy::prelude::*;
-use game_core::{DragState, FpsCounter, GameTime, UiSettings};
+use game_core::{
+    DragState, FpsCounter, GameTime, PendingSettings, UiSettings,
+    StylizedMaterial, StylizedGroundMaterial, ActiveTool, SunDirection, TimeOfDay,
+};
 use systems::*;
 
 // ============================================================================
@@ -19,8 +22,8 @@ impl Plugin for GamePlugin {
                 DefaultPlugins
                     .set(WindowPlugin {
                         primary_window: Some(Window {
-                            title: "Fast Bevy Template".into(),
-                            resolution: (800.0, 600.0).into(),
+                            title: "Stylized Builder - Arcane Style".into(),
+                            resolution: (1280.0, 720.0).into(),
                             present_mode: bevy::window::PresentMode::AutoNoVsync,
                             ..default()
                         }),
@@ -32,18 +35,29 @@ impl Plugin for GamePlugin {
                         ..default()
                     }),
             )
-            // Diagnostics for performance tracking
-            .add_plugins((
-                bevy::diagnostic::FrameTimeDiagnosticsPlugin,
-                bevy::diagnostic::EntityCountDiagnosticsPlugin,
-            ))
-            // Resources
+            // Register custom materials
+            .add_plugins(MaterialPlugin::<StylizedMaterial>::default())
+            .add_plugins(MaterialPlugin::<StylizedGroundMaterial>::default())
+            // Resources (no diagnostics plugin - saves overhead)
             .init_resource::<GameTime>()
             .init_resource::<FpsCounter>()
             .init_resource::<UiSettings>()
             .init_resource::<DragState>()
+            .init_resource::<PendingSettings>()
+            .init_resource::<ActiveTool>()
+            .init_resource::<SunDirection>()
+            .init_resource::<TimeOfDay>()
             // Sub-plugins
-            .add_plugins((CoreSystemsPlugin, InputPlugin, UiPlugin, InteractionPlugin));
+            .add_plugins((
+                CoreSystemsPlugin, 
+                InputPlugin, 
+                UiPlugin, 
+                InteractionPlugin, 
+                SettingsPlugin,
+                DockPlugin,
+                SunDirectionPlugin,
+                TimeOfDayPlugin,
+            ));
     }
 }
 
@@ -109,5 +123,65 @@ impl Plugin for InteractionPlugin {
             drag_end_system,
             reset_cube_system,
         ));
+    }
+}
+
+struct SettingsPlugin;
+
+impl Plugin for SettingsPlugin {
+    fn build(&self, app: &mut App) {
+        app
+            .add_systems(Startup, setup_settings_menu)
+            .add_systems(Update, (
+                toggle_settings_menu,
+                settings_button_system,
+                update_settings_text,
+                apply_shadow_settings,
+            ));
+    }
+}
+
+// ============================================================================
+// NEW UI PLUGINS
+// ============================================================================
+
+struct DockPlugin;
+
+impl Plugin for DockPlugin {
+    fn build(&self, app: &mut App) {
+        app
+            .add_systems(Startup, setup_dock)
+            .add_systems(Update, (
+                dock_hover_animation,
+                dock_scale_animation,
+                dock_button_click,
+            ));
+    }
+}
+
+struct SunDirectionPlugin;
+
+impl Plugin for SunDirectionPlugin {
+    fn build(&self, app: &mut App) {
+        app
+            .add_systems(Startup, setup_sun_direction_dial)
+            .add_systems(Update, (
+                sun_direction_interaction,
+                update_sun_direction_handle,
+                update_sun_light,
+            ));
+    }
+}
+
+struct TimeOfDayPlugin;
+
+impl Plugin for TimeOfDayPlugin {
+    fn build(&self, app: &mut App) {
+        app
+            .add_systems(Startup, setup_time_of_day_dial)
+            .add_systems(Update, (
+                time_of_day_interaction,
+                update_time_of_day_display,
+            ));
     }
 }

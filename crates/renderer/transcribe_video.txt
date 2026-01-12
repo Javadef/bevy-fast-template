@@ -1,0 +1,361 @@
+ Hello, uh, welcome to this Strange Talk where we solve, uh, all of life's problems using, uh, only rain marching and stupid rendering tricks. Um, uh, I'm Tom and I'm half of a new, new, uh, indie game studio called Pound Lights. Uh, and we have recently released our first game called Tiny Glide. Uh, in case you haven't seen it, uh, here's our trailer.
+
+So it's a little, uh, cozy drama doodling game where you just, uh, build things for your own enjoyments, uh, making, uh, cozy cuts romantic ruins, uh, and, uh, lovely castles. There's no goals. Uh, there's no stress. Uh, you just, uh, sit, kick back and, uh, enjoy yourself making something pretty.
+
+And one of the promises of the game is that, uh, whatever you do, uh, the game will make beautiful by its, uh, rendering and procedure generation.
+
+Thank you, but we're here to graphics. So from the graphics nerd angle, uh, the game essentially does, uh, doodling so like an MS paints style, but with procedure generation, uh, we have, uh, hundreds of thousands of individual objects with, uh, malleable geometry and dynamic, dynamic day. Uh, but the, uh, audience is casual, therefore the hardware is.
+
+Like often 10 years old. So we have to run a kind of potato devices. Uh, and to, uh, pull this off, we have, uh, crafted a custom engine, uh, on top of, uh, Volcan and RAs and Hagel sl. Uh, and so it is mostly written from scratch, but, uh, using tons and tons of open source, uh, software and some of our own, uh, secret sauce.
+
+Uh, but uh, nobody actually works on full-time, full-time, uh, on rendering in our game, uh, besides, uh, me doing kind of long like night shifts and not knowing the separation between, uh, work and life. Uh, so it's a. It's gonna be a lot of Jake warning and things kind of like, if you think I'm saying something wrong, it's probably, it is wrong because we didn't really have time to properly research things.
+
+Uh, 'cause the team is super tiny. It's, uh, it's Anna Par and I and so we have collaborated with, um, UAN Martin from audio for the games, uh, audio. So you might be wondering why did such a tiny studio decide to make a custom engine? And, uh, the story of that is kind of connected to where it all began. And it started as a side project for by Anna.
+
+Uh, and it was a hobby project, uh, for about a year before it turned to, into, uh, a game, uh, and only joined after the one year. And within that time it was a, uh. A hobby thing to learn rendering. So Anna was quite versed in procedure, procedural generation, offline, but she wanted to, uh, learn rendering, actually tried to do procedural in real time as well, using computer shaders, uh, and all the stuff that we all love.
+
+Uh, and the whole thing started with just one wall generator that was placing bricks procedurally. Then the whole thing inter turned into multiple walls, arches, terrain, and so on. And after a few months, uh, it kind of got this, uh, moniker, a tiny building game. And, uh, lot of people got, uh, enthralled by that.
+
+Uh, and the things I fell, fell in love with was, uh, the kind of very gradual, uh, or granular pre generation and. And the organic nature of it. So that time, some of the elements of that were already set in stone that, uh, we had this like tons of individual bricks and so on, and every, uh, pebble and plank were unique.
+
+And, uh, that was fine initially, uh, because, uh, this is the, the first announced trailer we had for the game. Uh, as you can see, it was like not much complexity, just a few buildings, uh, uh, and maybe a thousand bricks. And, but it had to scale. It will scale a lot, uh, because, uh, uh, the more we streamline the UX and the more we optimize things, uh.
+
+People just kept building frazier and crazy things. Uh, some people just don't accept the tiny part of tiny light, uh, and uh, some of them are just fine working for like 10 F Ps all the time. So bills get crazy. Uh, this is, uh, just a few samples of what the community has created. Uh, this is still on the same side.
+
+Uh, just like lots of beautiful things, different kinds of aesthetics. Some people just decide to entire build entire towns or even fragments and cities in the game. Just, uh, yeah. Comparing to the initial shots. This is, this is completely bonkers.
+
+Uh oh. Yeah. People, some people just recreate parts of Florida, the rings because why not? And running into the, the limits of, uh, all the instances we have in the game. All of those are individual breaks, by the way. Just the me through and or separately. And some people just like go like, okay, cool. It's a dueling app.
+
+I'm gonna make something funky. And like just making things we never anticipated. And, and, and by the way, we don't have, don't, we don't have indoors in the game. So all outdoors people just have figured out how to still make indoors work somehow. So it's UGC game for you. So how to deal with it so well, we have tons of geometry to somehow make it appear.
+
+Uh, so we employ GPU driven rendering for that. Uh, so the reason is that. Just like at the start, our generators don't synthesize meshes. We don't deform geometry to any, any of fancy skin, which is doing tons and tons of individual breaks and planks, like hundreds of thousands of them. Uh, and similar for, uh, tiles and pebbles and uh, pot up plants and window shutters and so on.
+
+Everything just comes out those little bits. Uh, and so well GPUs are way, bit of dealing with, with, uh, the crazy amounts of stuff, therefore. We do it on the GPU, uh, but uh, before you create a system, you have to name it, right? So everyone does that these days. Uh, but Nanite was already taken, so ours is called 90.
+
+And what nine does is, uh, forms GPU driven calling, uh, sorting, LOD, draw generation. Uh, we don't use clusters of any of the new fancy stuff because our meshes are way too simple for that. Like our plank core brick would just like one cluster probably. And we don't use mass shaders because our min spec doesn't support them.
+
+Uh, but we do have one pretty simple scheme that we just, uh. Like put all the geometry data for that for a single material into the same vertex buffer, and we can render any mesh from that using just sub, sub sub slicing from that index buffer. Uh, and for example, changing to different, uh, discrete LLD just becomes a plus one to the, um, index in the mesh array or in the atlas.
+
+And in terms of calling, uh, it is by now pretty standard stuff that was already covered by com at the conference today, uh, a few days ago. Uh, which is the. Two plus, uh, two pass occlusion curling. Uh, introduced I think by s and kinda popularized by nan. Uh, we render a first pass where we draw everything that was visible in the, in the previous frame, uh, that we can now to stable mesh IDs between frames.
+
+Uh, then we build a depth pyramid and then we detect, detect what we had missed, render those objects, and then rinse and repeat. So that is pretty standards. Uh, and then in the simplest path, uh, once we have determined what is visible, uh, the, uh, we can just potentially just add, add every object to a separate draw list.
+
+Um, and, uh, the, the simple path essentially has one draw list per, uh, material and mesh type. We just add an increment int, we, uh, draw right to an indirection map, and then we can draw everything using single drawing index, indirect. And because, uh, all the meshes for a single material are packed into the same mesh.
+
+Uh, or like verex buffer, we can draw essentially all of the, uh, meshes of a single material using a single draw index indirect. So the draw counts, uh, number of draws is the number of meshes we have, so we can use the correct, uh, uh, sub slice of the index buffer. And then the number of instances each of the genetic draws is just the number of visible instances.
+
+So pretty simple stuff here. And that worked well for Bricks, uh, because, uh, for them we need something with very low overhead since we have up to a million of them, and we're gonna be extending to up to two millions soon. Uh, but it's still flexible enough that you can actually do some pretty cool stuff.
+
+Like for the last LOD for bricks, uh, we actually have a model which uses just six triangles, uh, which is like half a cube that we, uh, flip the vertices to actually make them always from France. Front facing. And that's, uh, uh, the pixel shader essentially becomes just a dispatch mechanism for, uh, ray marching, or in this case analytical intersection with a comfort box.
+
+So we can synthesize little bevels around the edges and make sure that even far away we can catch lights on those, uh, kind of, uh, fin lines and, uh, get a similar look to what we have with the full ment. But not everything is so simple. Uh, for example, our trees, they use a scheme of expanding, uh, billboards from geometry.
+
+Uh, and that's a scheme introduces, uh, a bunch of overdo. And on top of that, we also have, uh, depth writing in order to break up the, the detail actually make it appear like we walk, like we have individual leaves, uh, which means that the whole house becomes more overdr heavy and we need to do something more.
+
+And uh, if you have something like this, you really want to sort things front to back. But even with a simple scheme, uh, I mean with, with our system, it's pretty simple to do that. So, uh, we use approximate sorting by just spinning things into, uh, a number of buckets. We use 1,024 and essentially do a single pass radis, um, over the, the visible meshes or a counter counting sort, if you will.
+
+Uh, so we, uh, insert, uh, the, uh, meshes or the visible instances in the correct place, uh, place, uh, based on the, the. Uh, on the depth slice, uh, then we end up with a single mesh single list, which is approximately sorted. Uh, and once we have that list, we can generate drills from, from it. But because it is, uh, sorted, uh, roughly from, uh, front to back, uh, it means that, uh, sometimes have a mesh meshes, which are different.
+
+So you have to switch the, which mesh you're, you're drawing in between, uh, and to, uh. To strike a balance between sorting and, uh, number of draws. We, what we generate from it, uh, we process the, uh, the instances in, uh, in groups and in each group we generate a mini histogram of which mester mesh are actually visible, which means that if you happen to have, uh, uh, the same mesh and just, uh, say.
+
+42 instances of, of them, uh, you, you should just one draw of that. But if you have a mixture, you, you do as many, uh, draws as you have, uh, meses within the group. Uh, and you can kind of fine tune just how much sorting you get, uh, and how much, uh, how many draws you generate, uh, by just changing the group size in that process.
+
+And then, uh, it also means that, uh, just like with the previous scheme, you can, we can draw essentially everything using a single, uh, in this case, draw, index, indirect count, which means on the CPU side, the, it is still, uh, very cheap. And in terms of, uh, the, the wind, this gets us, uh, for the sort approach on the, for the trees, on the chunky GPU, it's roughly 65% of the, from the time, uh, compared to the unsorted.
+
+And in generally it seems to be, uh, a bit faster on, on a MD at least. But, uh, we're still kind of looking into it and figuring out what works best because we discovered that's, uh, uh, like pre and video cards actually have a pretty bad tax, uh, only. Indirect count because you have to provide the maximum number you can provide and it seems to just spam the command processor of the GPO.
+
+Uh, and you end up paying a pretty hefty tax and you look at the GPO profiler and it's just like sitting there and sleeping. So still figuring out the best approach here. And in terms of, uh, deferring stuff, uh, this is not as neat as, uh, something like a viba like nine nine we use, uh, and probably wouldn't scale to thousands of materials, but we don't have thousands of materials.
+
+We have, uh, just a, a handful of hand well handcrafted materials, uh, and it ends up being good enough for us. Partially because, uh, uh, we can kind of roughly know at the material stage in which order things to grown. Like we know that grass, uh, will usually not include buildings, and so trees will then include buildings and so on.
+
+So we can kind of just do a classic pre-sort based on materials. And it just happens that our G buffer is very thin, so we can suffer some overdr.
+
+And, uh, speaking of j version lighting, we, they usually plug into lighting, so it's like with lighting or starting with the LAC of which is shadows. Uh, the most important light source we have is a sun. Uh, and we knew from the start that it would be soft. So we look at the most, uh, uh, attractive, uh, entry into it, uh, at the start, which is non in shadow.
+
+And so after some initial tests, uh, we have determined that the game seems to be a worst case generator for Roman Shadow Maps. If you use VSM, you may have seen something like that, which just gets this kind of leaking whenever there's multiple depth layering. And m sm is supposed to fix it. But, uh, we have found that, uh, because of the free form nature of the game and the UGC of it.
+
+People will just create scenes that will, that create this kind of artifacts so we can really go with, uh, with, uh, MN as, as nice as it would would have been. Uh, so we have to go with, uh, PCF that we all love. And I, well, I guess, uh, no and hate, I guess. Uh, it's, uh, it does work in general, uh, but requires lots of bias tweaking, but we can mostly get away with, uh, the normal of the bias and just lots of hand tuning of the whole thing.
+
+Uh, and then, uh, we just throw out pretty standard, uh, PCSS, uh, content sharpening on top of it. However, if you implement shadows, uh, with even synchronous softness and you do your, all of your biasing, well, you still end up with something like this. And in our game we have continuous time of day and you can also change the time of day as you like, and you end up this kind of horrible, like aliasing.
+
+So unless you have enough shadow up, uh, resolution, and you rarely do, uh, you will end up with this artifact. However, if you, uh, if we seek something like this in the primary visibility, we typically throw it at anti leasing, right? So why don't we do it for shadows? Uh, and TA specifically is really good at dealing with kind of, um, uh, temporal leasing.
+
+So. Uh, typically in in ta you would take the new input you have just rendered. Uh, you combine it with, with history that you rectify, modify, or reject in some way. And you do that by, by estimating some of the, some kinda statistics from a local neighborhood of the new input. Uh, and then clamp to those statistics, for example.
+
+But if you do it in screen space, it'll not do anything. 'cause the, the features that are flickering are. Larger than that tiny three base three kernel you would throw at it. So what you do instead is you derive those statistics from the actual space in which the content changes. And in this case, it is the shadow kernel in the shadow up space that is the exact resolution or the frequency at which you need to offset and find your neighboring samples.
+
+And so nice thing about it is that you're already likely fetching all of this data for your PCF kernel. So you actually don't need do anything special. Uh, and typically you, when calculating sub shadows, you are essentially doing a mean estimator, which is the first statistical moment. If you also track the second statistical moment, you can calculate variance from that.
+
+And then borrowing from mark solve these, uh, uh, variant based TAA. You can calculate a bounty box for clipping the history, and thus you can essentially apply TA to history as well, TA to shadows. Uh, you end up with a small, uh, slight art artifact, and that's, uh, in areas, uh, of, uh, high variance. You can have ghosting, but that's also pretty easily fixable because the la largest, uh, areas of variance will be in very soft shadows, and those are less prone to aliasing.
+
+So you can just shrink that box and you can control the size of, of the bonding box based on, on the shadow softness. And if you combine all of that together, you can end up with shadows, something like this from the same resolution of, uh, of shown up data. So you can still see a little bit of flickering, but it's, uh, generally much more stable.
+
+Even some like softens some of the motion of like the flag waving and so on.
+
+But this is still not sufficient resolution and unless you have the budget, you can really, uh, crank up your, uh, shadow up the resolution to the point where you get all the fine details. And that is something that's, uh, uh, has been fixed in post in recent years, uh, days back. I think all the way to crisis too.
+
+Uh, but the idea is generally is that you may ray march towards the, um, the, the light source and then, uh, in the screen space you can detect whether you actually just detect something and then, uh, claim that to be a shadow as well. And, uh, there is, uh, yeah, in our case, we just do a simple ray march, uh, using, um.
+
+Uh, just like a shader. We use, essentially for all, all of the rain marching. Uh, but it's also a solution, uh, that has recently been quite popular from, uh, Ben Studio. We tried it as well. I have a comparison. Uh, but, uh, we have also found that, uh, our approach was a slightly better fit. And, uh, just a comparison, this is, uh, what we get with no context shadows in the pretty extreme, uh, case where the sun is just like grazing the building.
+
+That's typically you just get loose. Just blurriness and nothing cool. And if you just add the three tabs of, uh, rate marching, uh, suddenly all the detail pops and it looks like, oh, you've actually just added geometry. So that, that was kinda fun to see. Like we actually had to shrink the bricks a little bit because they were sticking out too much because we were overcompensating previously.
+
+And then comparing that to the band studio version, uh, you actually get slightly better detail resolution with their approach. But we found that we can get the same if we just, uh, increase the number of, uh, of taps in ring marcher, uh, just a little bit. Uh, and having the control over, uh, how many, uh, taps we have and having also ability to, to punch in mood and shoot them at an angle to get soft, uh, shadows, uh, was a win for us.
+
+Also, a nice thing is that, uh, compared to the, um, uh, Ben Studio version, uh, ours is, uh, fully stable as well if you use them in and out because it doesn't have that, uh, dispatch, uh, restrictions. But if the other pressure works for you, then that's cool. Uh, but if you try to implement brain marching, you'll quickly run into dis kinda issue, which is, uh, just uncontrollable acne.
+
+Uh, that's, uh, just doesn't look good on during the day. If you don't apply any bias, uh, you're just gonna have a bad time. If you apply some bias, you'll probably still have it. If you apply a lot of bias, you remove all of the detail and still end up with, uh, kind of what we started with. And then if you look at the same thing from different angle, it turns out you still haven't removed bias and you end up fighting the same war as, as you had with uh, PCF, uh, soft shadows.
+
+But, uh, but if I told you there's a thing you can do to, uh, remove pretty much all the acne and, uh, and keep all of the details, so this is comparing to the Nobi version and even behaves itself smoothly in the temporal cases.
+
+So it's gonna be weird, um, because, um, so, you know, your, your parents told you not to sample, uh, depth maps using linear samplers. Well listen to them but also don't listen to them. Um, lemme explain. So if you point sample, show them maps, you end up with this kind of like duplo slash legoland of the micro scale, where the stir steps between samples, uh, create this kind of.
+
+Sharp edges and you end up hitting them accidentally. And this is what the, uh, acne comes from. And the biasing essentially just offsets the ray from the geometry, which also removes interesting detail. But if you use a linear sampler, you can reconstruct the underlying geometry. But, uh, so why don't we just use linear samplers for or depth?
+
+Uh, well, because not everything is continuous. And, uh, the linear sample will pretend that everything is gonna shrink wrapped and everything is a continuous surface, and you're gonna have false skis, which create your own artifacts. But, uh, what if we, um, use both? I, I, I know it's weird. That's, uh, uh, if you patch both linear and, and endpoint sample data, and then for the, for the intersection test, use the furnace of the dev values.
+
+And for the thickness check, you use it closest to the two values. It just happens to work. Uh, I can really, I can only hand Waly explain it because I just, I was messing with things and I managed to stumble upon it, and it just happened to, to work too well, and I was kind of disbelieving. So maybe there's a reason it works, maybe it doesn't, uh, I don't have time to dig into it, but I, the kind of hand wave explanation is that the, uh, false hits that the quantitation or the third up you are gone because you're essentially cutting up the corners by thinking the, the, the fusion of those two.
+
+And then the discontinuities are gone as well, because you're reintroducing the vertical lines as well in, in the function, you're, you're intersecting. And those vertical lines allow the, uh, ray marcher to detect, uh, misses, uh, which is, uh, further held by using the, uh, the, the larger of the estimates for the, uh, for the fixed cut.
+
+Fixed calculations, but honestly I don't really get it. So if you wanna grab it, um, uh, we are sharing the source code on, on just so you, you can try it yourself. We use it for all of rain march in the game for all sorts of five effects. Uh, one of the things we use it for is, uh, local lights as well. Uh, we haven't, uh, implemented anything fancier, just, uh, essentially through the same rain marcher at them.
+
+Uh, and so because it is quite flexible, you can, uh, just, uh, do a classic thing of, um. For Loop goes bur and, uh, intersect all the local lights, uh, uh, rain March towards them. And we have, uh, shadowed from local lights. Uh, and it's something so we're still investigating because of the UGC nature of the game.
+
+We end up having thousands of lights or hundreds of thousands of lights, but potentially, so I'll need to look into Restore di for for now. It's gonna simplistic, but uh, but gives you idea you can get local stuff as well. Uh, the, uh, other most important light source that we have is the sky. And we didn't go for any fancy atmospheric scattering model because we wanted to have all the control.
+
+Uh, our game is not meant to be fully realistic, so we just threw a bunch of blurbs together, uh, handcrafted some timelines. Uh, and for each of the, uh, levels that we have, uh, we made skies that just look nice from our discip point of view. And then our, our clouds are just a bunch of Sprite, uh, scattered on cylinder.
+
+Uh, and then we have free bags on lighting using a bunch of spheres, uh, together, and then paint it over a little bit, uh, does on Houdini. And then we blend on with the different textures depending on the, uh, some of the, uh, angles of the light depending how, how it hits the, the Sprite. So we have a few versions came from three different angles.
+
+It's like a standard trick used in lighting of, of particles and games. Uh, but the cool thing about the sky is that it becomes a light source for our global elimination. So let's talk about that. Uh, sorry. Let's talk about global elimination. Uh, when we started the tiny GLA was, uh, going to be quite tiny and, uh, flat.
+
+Uh, so, uh, we didn't have any of the fancy shape layering. We didn't really have buildings. We just had some. Walls and the first inflammation of, of, of our GI was, uh, using technique from like 20 year, one years ago now from a motor gp, uh, where you essentially render a top down map of lighting and then you, uh, sample that for every pixel and you have approximation to lighting.
+
+Uh, we had a slightly fencer twist in that, which was, uh, shooting ray from a cone and kind of approximating where it intersect that, that, uh, the hype map and it was giving us something. It was not completely terrible. It was a little bit of feel. I, I guess. But, um, uh, when we actually had a bit more layering of shapes, uh, it began pretty clear it wasn't gonna cut it.
+
+It was kinda just making those cold scenes that didn't really make sense, and it would be a while until we figure out exactly what was missing from it. And so to do it well, in general, like in Global Nation especially, uh, you have to start with reference mode, uh, because, uh, even if you cannot eventually match the reference mode, it's very important to have it on hand and know whether when you're tweaking something, whether you're actually making it better or making it worse.
+
+Like should you have more, AO should have less ao should we tweak this filter that way or this other way? Uh, and it's sometimes very, very hard to tell whether, uh, it's all fine or whether you're completely off with it, just like you saw with the picture earlier. So ideally you would just, uh, add a path, trace straight to the game, uh, and, uh, ideally, uh, then verify it against something that well known and good, like miba, and then carry on from there.
+
+Uh, and sometimes, uh, screen space is enough potentially on the game, but sometimes it is not. Uh, in our case it was not going to be sufficient because of the layering of shapes and some people doing indoors. Uh, so we considered a few different options, um, as the FS or Vs. Might work, but, uh, at the time we were actually already generating, um, proxy geometry for collisions.
+
+So we figured, well, why not just Ray Trace those? Uh, so we built, uh, some BV Hs and we should race. Uh, against them. Uh, there was a cool, uh, project by, uh, Y Fe Bergen, uh, called Cuda Path Tracer, which implements a wide BVH uh, tracer. Uh, so, um, I borrowed code from that one. And so to build the BVHI used Embry, which was very, very simple.
+
+Uh, we eventually switched to a rust trait, uh, that I, uh. Collaborate with a little bit, uh, with, uh, Griffin on the obu, vhs, create all of the, uh, building of the fingers as Griffin's. I just helped a little bit, but, uh, essentially we now have a RA native solution building, building the v vh, which is pretty cool.
+
+Oh, yeah. And, and, and, and, and we, of course we went for, uh, software h tracing because, uh, our hardware is potatoes so we can support hardware tracing, and we wanted to have the same look on all platforms. Uh, but, uh, this is a proxy. We actually have, uh, they don't even have roofs, but, uh, and it's kinda surprising that, uh, even with this, you can get a pretty good looking, uh, gi if you use it.
+
+One of, if you combine that information with screen space. Uh, so now we have some canary tracing. You can obviously just ship a path tracer using that because it could be way too slow. Uh, so we can try some approaches. Uh, initially we tried, uh, DDGI because that was kind of, uh, uh, popular at the time and I was also curious to try it, uh, where you have a regular grid of probes scattered around and then.
+
+Uh, Ray Trace from them and try to apply that as kind of like a mini, mini light source. The scene, uh, initially sounded like a pretty idea. It meant that, so we could, uh, lazily update all those, uh, probes where geometry changed and, and they were stable in worse space, so you wouldn't have this typical reproductive, uh, trailing behind moving objects.
+
+But it turned out that we just never got enough probe density. I density out of it because a DGI has a lot of, uh, uh, angular distribution. Uh, you cannot really have, uh, much spatial density between those probes. And we also ran into, uh, essentially aliasing issues where if you had the small shape, you just sometimes didn't end up with a probe inside it.
+
+Sometimes you did. And then, uh, visibility between nas, also probiotic, where you had to really constrain that like, oh, I don't, I don't want the light from the inside to, to leak the outside. And it turned out they were still the ghosting anyway, because, uh. If you had a a building and then you resize it, shrinking for example, turns out the part which was inside is now outside and it's darkening your outside for some reason.
+
+'cause it's just lagging with the updates. And because of our time of day, everything was updating anyway, so the whole lazy updating went kind of out the window anyway. So we, uh, look into another thing, which was popular at the time, which is moving the probes to screen space, kind of like Lumen or GI 1.0.
+
+Uh, and the cool thing is that, uh, you end up with probes, which are, well always sort of well distributed in, in, in screen space. And they allow really cheap spatial filters, uh, because of the lower resolution of probes in screen space. Uh, and you end up with very little noise in the output. Uh, you can also use 'em for a specular.
+
+Uh, on the other hand, they were actually very finicky to, uh, this approach was very finicky to actually get to look good. So the initial results were quite promising, but to get it to shippable states would've been a bit work. So this was the initial prototype we did. Actually has audio. Didn't expect that.
+
+Or something else. Nevermind. Oh yeah. So you can see it's kind of working and this, uh, sufficient response if you. But if I spin around, you can see that it's kind of flattish everywhere. And that's, uh, again, connected to the low spatial resolution, just like we have with the g, the gi, uh, we couldn't have quite as much resolution as lumen or gi 1.1 0.0 has.
+
+Uh, so we had to rely on the more aggressive filtering, which meant that we would somehow need to emphasize addition leader on top of. And we still had a problem of probes getting stuck in strange places. So if you look at the tower on the left side, there's like this kind of strange, dark sloes. And that happens when you actually spawn a probe in like a strange crease in between, uh, objects.
+
+So you have to do, uh, some kind adaptive placement or trying to figure out, oh, the probe is in bad place. Let's, uh, try to, to get, get it out of there. Uh, there's also the issue of, uh, projection error, interior h and the, the estimate being, uh, blurry. And potentially more blurry than you, you would like to be.
+
+And it might look like they're both fine. Uh, but if you actually flip between them, uh, this is reference and then this is the. Probe based solution, it kind of looks odd, like old lighting, slightly different than it should be. And so it kinda gets this strange metallic sheen. So, uh, I think if you spend enough time on this kind solutions, it's gonna be great.
+
+But, uh, we didn't have time to, uh, to polish, uh, too much out of it. And I had experience with different approaches before called, uh, er, uh, so I threw away the probes and, uh, try to register instead. In this case, you, uh, instead of feeding probes, you feed individual reservoirs in the screen and you get all the spatial resolution that you might potentially want, and then it's just a matter of filtering it well, and, uh, the Sial algorithm gives you, uh, really good, uh, like vari variance reduction in filtering via a complex chain of temporal and spatial filters, and can be very active as well.
+
+As you can see in the, in the video. However, it turned out to be complete overkill for us because, uh, it turns out that, uh, our mostly outdoor scenes are fairly low in variance. And we actually, when implementing that, uh, we could actually get away with just using the temporal part of Restore. Uh, and we didn't really need dis fancy sample validation either because, uh, the lights in our game don't really flicker so they don't use to reactive.
+
+Uh, and turns out if you use, uh, ter without the, the s for the spatial part is actually less sample efficient than using brute force because you end up generating some, some samples. Then if they don't win the, uh, the reservoir battle, they end up not contributing at all. And therefore you went to just full potato, uh, GI mode where we just retrace a bunch of race in the.
+
+Tear and throw it at the spatial spatial temporal filter to clean up. And that's a very round out by the way, to arrive into something that's actually quite simple. Uh, but it just wasn't very obvious from the start that, uh, the simple thing would work. Uh, and so it, it is, there is some devil in the details in how the spatial temporal filter actually has to work in order to extract all the, all the, uh, detail and stability out of various sparse traces.
+
+So in terms of what you actually do, not just the journey to it, uh, we ray trace at, uh, one quarter resolution. So we have one rate or six in pixels on the screen. Uh, we start by ray marching and only when that rain march fails, when it goes, uh, behind geometry or off screen, we switch to ray tracing. Uh, even, uh, at the end of that, if it hits something on screen, uh, we use the radiance on the screen so we can kind of hide the, the fact that we have, uh, very potato proxy geometry.
+
+Uh, then once we have, uh, calculated that, uh, quarter as, um, uh, Ray trace data, we project it to spherical harmonics, uh, the, the SH two sort four component per channel version of it. Uh, and then, uh, we do that in a spatial filter, which uses eight of the quarter resolution trace, uh, outputs, uh, in a, which already prefilled assemble data and kind of reconstructed at the higher resolution writing.
+
+Then we deno, uh, in, uh, spherical harmonic space, a little bit like a metro dust. Uh, and then, uh, we evaluated spherical harmonics. It's in screen space by once again, using a small spatial filter in the cross bilateral, uh, to sample the, uh, the sage sage data. And for that we use, uh, the hallucinated zoom harmonics, uh, to, to actually calculate the, the final Reagans given, uh, the species of normals.
+
+And the denoising, uh, is actually quite simple. Uh, it's based on the, the fast denoising with stabilizing recurrent blurs, uh, from DZ. I'm not sure how to pronounce but's. A uh, essentially it's a, it's, it's a filter, which kind of. Feeds into itself, uh, and fine tunes itself to, uh, to use as little of a, uh, spatial filter as possible, which is kind of, uh, uh, similar to the name.
+
+Whatever, uh, the, uh, the, the whole pipeline is made out. Three passes. In the first pass, we, uh, generate new, uh, new, uh, Ray Trace data, new samples. New radiance. Sorry. Uh, then in the second pass, we, uh, combined this, uh, new genetic radiance with, uh, previous genetic radiance in the re projection pass. Uh, if projection fails, we do a gap fill.
+
+Uh, if the gap fill fails, we actually brace race conditions and sample from the same texture that we will always be outputting. Uh, and doesn't really matter in this case. And so after that, we just do a small, uh, spatial filter on top of it, uh, which was actually very small, uh, kernel because then when you recur the whole thing into itself, uh, the, the kernel grows in the kind of conical shape and still gives you very, very good izing power.
+
+And the, uh, the sta style stab, stabilizing parts of the thing means that, uh, you actually count how many samples you have accumulated, and then if you, the sample count is low, use a large spatial filter. And if it increases you, uh, you decrease and therefore tightening that, uh, the gi. Uh, and as an additional twist, we also use, uh, SSAO as a, uh, cross bilateral filter, uh, cross b filter weights in the de organizer.
+
+And to illustrate that, uh, we start with, uh, SAO generated by Intels some X-E-G-T-O uh, kernel. And this is what you get if you just apply vanilla denoising. And if you use SSAO as a, as a kind of a filter guide, you can sharpen the, the noising in, in the corners where you kind of know that you don't want to, to blend, uh, samples because they, they would, uh, be rapidly changing.
+
+And then we apply additional, the, the SSA on top as well, and then we calculate the final image. And in terms of like, why do we combine this additionally with SSAO? Uh, well, it, we found with, uh, with like comparing to reference kind of how I mentioned before, uh, you also always want to have a, a reference mode that you can see whether you're, what you're tweaking is, is moving in the right direction.
+
+It turns out that's, uh, we are just missing a little bit of that additional detail, but it's like SSAO times like 0.2 or something. So it's very tiny. Uh, and in this case, our reference mode is actually not really ground truth because it also just uses, uh, rate margin in the screen space. We don't have like full RTX mode in the game, uh, but at this.
+
+Still, uh, better than nothing and quite sufficient for what we need. 'cause what we're after is creating the same kind of general impression in the lighting and not matching it bit by bit. And I think a lot of the, uh, the errors actually due to theh projection rather than older sources, it's gonna first us at least.
+
+Uh, but now that we have, uh, ray tracing, it'll be chain to only use it for, uh, gi. So let's do it for other stuff. Um, but, um, sparingly, uh, one of the things we do is everyone's favorites, which is, uh, reflections. Reflections on water. Uh, in terms of water, uh, the basic setup is that we, uh, run it after deferred lighting, so deferred rendering, deferred lighting, and then we apply water in a sort of, uh, forward lit way.
+
+Uh, currently our water is, uh, fully flatland, but we have plans to extend it. So we didn't go with something like, uh, planar reflections because we don't have flexibility. Uh, therefore, Ray marching, Ray t. Uh, we have some waves, uh, which are norm normal, only with other, based on some, uh, precal, precalculated textures and, uh, ripples for our, uh, floaty creatures.
+
+Uh, and then for water, we have, uh, the major components, which is reflection, refraction, and uh, caustics. And it starts with reflection. Uh, we start with SSR, uh, and as this is a reduced resolution image, so we can see the artifacts, uh, but as, uh, everyone else, uh, ss r kind of, uh, fails quite often and gives you something ugly.
+
+Uh, so we detect the ugly in, in those cases we do, uh, rate tracing instead. And to do it fairly efficiently. Uh, we start with a pretty cheap, uh, rain march with just eight steps, uh, of linear marching combined, combined by with, uh, three by section steps in one second, uh, operation. Uh. Uh, and then we can, in theory, just in that case, if we have a miss, we rate trace and we could rate trace in the, uh, in the same shader, but that would, uh, throw all of the occupancy of the GPU out the window because you could then end up with a, a random collection race, which mist and which, uh, succeeded.
+
+Uh, and we also want to rate trace at Hal resolution as opposed to the rain march, which is full resolution. So we write out the, the misses, uh, separate buffer, uh, and we essentially compact them. And so do a separate dispatch over just those misses to to ray Trace at our Hal. And similar to GI was sample the screen space if the hit from Ray tracing happens to be on screen.
+
+There's a little bit, bit of a caveat with that is that, uh, due to the random nature of, uh, ray marching, uh, and the, uh, and the waves, you end up with this kind of a random peppers in salt noise where, uh, the SSR has missed. Uh, and it's kind of annoying because you, you can kind of just. Guess that will be similar.
+
+And that's, uh, we apply our little hack and we hallucinate, uh, additional hits by just, uh, looking at, uh, neighbors in quotes. And if any, at least, uh, at least one array in a quote has hit something, we just assume, well, I'm guessing like you're gonna hit at the same distance. So we kind of synthesize a hit point, uh, using those, which also gives a nice, uh, benefit in that whenever misses happen, they actually happen for the entire quad, which means that we can retrace out, uh, health resolution, which is what we want from the start.
+
+And speaking of the ray tracing fallback, uh, as I shown before, the ray tracing geometry is kind of potato and, uh, doesn't look very good. Uh, and we found that actually if you, uh, use the, the full lighting for it in that, uh, ray tracing fallbacks, it can look at the jarring, especially that the, uh, lighting or that's for subsequent bounces, uh, can look, uh, look a bit off because we don't have the same kind of, uh, uh.
+
+Feedback loop that we have for, uh, for SSR, which, uh, or screen space gi, which, um, can kind of feed multiple bounces just from the screen space. Uh, so the rate tracing pass has to kind of make up something and sometimes it looks a bit too bright, a little bit too dark. And we actually found that it's better to just fall back to blackness because, uh, what you're very often after is just blocking the reflection as opposed to actually generating like proper, uh, results out of it maybe for a game was, uh.
+
+Uh, theme park will be a different story, but in our case, uh, stuff can be dark and looks fine and then the waves actually break up the geometry sufficiently that we really don't notice that everything just looks duple land. And then in terms of refraction, uh, that's another area where we hack and, and cheat.
+
+Uh, we actually tried, uh, like doing proper real refraction by bending the race, but we actually just didn't like it, uh, because the rate four shortening meant that the, uh, ponds, uh, and, and little streams looked a bit too shallow. Uh. And, uh, it also was more expensive and meant that, uh, uh, sometimes you wanted to sample information, which was not on the screen, because if the ray bends a lot, you may end up sampling in places where you don't have geometry.
+
+So, uh, we, uh, cheat and, uh, we just distort the ray slightly by the waves, uh, and, and ripples and, uh, just, just remar the distorted array. Uh, which also means that we can get away with like a very simple, uh, ring march with just three stab tops and two by section. Uh, and we sample from a, um. A copy of the depth target that contains just the underwater stuff that we, uh, capture during the, uh, earlier rendering.
+
+And we also have some caustics, which are complete bakery as well, uh, by just doing some random thresholds on top of the, uh, uh, wave textures. Uh, and we project those, uh, this strange threshold, that thing onto the water ba using the sun angle, and just gives us something that looks good enough. Uh, speaking of water, let's, uh, talk about solid parts.
+
+And that is, uh, our ice. Uh, ice is a very similar setup to, to the liquid Water, uh, also runs after all the, uh, deferred rendering. Uh, but now it's a bit chunkier, a bit more involved because the reflection and refraction needs to be rough Now. Uh, so the, uh. Uh, the surface pass, uh, additionally also needs to calculates, uh, diffuse lighting and diffuse shadows.
+
+And we have seen before shadows can create, uh, this kind of blocky, uh, temporal leasing. Uh, so this pass also internally calculates the shadow TEA, which means that, uh, like one of the al outputs has to actually be just the shadow map itself. Uh, and then in addition to that, also generate a bunch of data for, uh, the deferral of, uh.
+
+Reflection and for the deferral of filtering of, of refraction, and we try to defer all the things so we can actually, once again, reuse all the samples and synthesize the detail from, from very few, uh, Ray. And then we follow the whole thing out. Spatial, temporal, denoising and of the reflections and refractions starting with, uh, reflection.
+
+Uh, so we, uh, Ray March again in a deferred pass. Uh, Hal resolution, I guess Hal version resolution, depth, uh, depth. Uh, we using, uh, spherical cap GG sampling with a heavy bias of like 70% I think. So we kind of, um, cut of the edges of the, of the GGDX count. Uh, we use a fairly uh. A bit more detail very much this time because we found out like we just want a little bit of extra.
+
+There was definition by like a little reed sticking outta the ice. Uh, then once again, we compact the misses, uh, with the special ray trace over just the missus. Uh, but then instead of just directly output ingredients, we do this, uh. Dan's kinda similar to, uh, the stochastic SSR technique I presented previously where we generate the, uh, we gather all the hit data and then we, uh, kinda synthesize how the, the hits look.
+
+Like if all the ray, uh, if all the samples shot multiple ray, um, and we tried using, uh, the, uh, the fancy ratio estimator, but find that in, in this specific case, a, a simple cross bilateral over roughness and hit distance was. And, uh, one thing which really helps a lot is, uh, using, uh, the kernel radius for this filter based on the projection of the, of the lobe of the BRDF, which means I can blur at just the right scale.
+
+That's the, uh, you would actually get the kind of blurring you get from those SAR acid process. And the refraction. We seem to really hate the proper refraction. So, uh, we, uh, hack it here again, we just take, uh, the BRDF lobe for reflection. We flip that and essentially do a reflection upside down, uh, which turned out to be good net for us again.
+
+And once again, it's a very puny rain march, which is very cheap. Uh, and then we throw that, uh, at the deno once. Uh, here, there the, uh, refraction at full resolution, but we still want to, you know, spatially and, uh, this is also, once again, using the, uh, projection of the B-R-D-B-R-D-F lobe, uh, which is why it's helpful to actually just use a simple, uh, uh, reflected re reflection because, uh, than the, that lobe, uh, is simpler than for refraction.
+
+And, uh, we throw that out, a temporal filter together with the reflection data. Uh, and that one's pretty simple. We actually, uh, get a bit of ghosting here, but doesn't really matter because everything under the ice on top of the ice is a bit blurry, and this one specific case is fine. So this also, this spatial result ends up observing as a temporal filter for everything.
+
+That's mostly it for ice. But we also have this, uh, cool feature that's under the ice that cracks and it looks more than, uh, than actually is. It's just a bunch of meshes with, uh, some fakery in the normals. Kind of point them at the light source, make them all catch light always. And then if you throw that at our, uh, blurry refraction, they, they look pretty cool together, especially with the, uh, beer and bird absorption that happens with it.
+
+And speaking of blurring things, uh, depth of field. So that's something we have invested quite a lot of, uh, effort into. Uh, but we've started quite simple actually. We started with, uh, not really knowing what we want to do with dof and we just, uh, plugged in this, uh, called single pass, uh, shader from, uh, de Gustafson.
+
+Uh, and which is awesome for its simplicity, uh, but also has this kind of particular artifact that sometimes you get features that are a little bit too sharp in the foreground. And so it doesn't really make much sense, but we actually consider that to be a bit bit of a feature initially because we, uh, didn't really know whether we're going for like optical effects or kind of painter effects.
+
+Uh, we generally tried to treat the, the frame as a, uh, as a painting. We didn't, we're not aiming for photorealism and this case we're kind of inspired by, uh, studio Ghibli and how an artist might just use course or brow strokes in, in the background and essentially have this. Same-ish amount of detail in the, for the background.
+
+So we kind of like this simplification it was doing. Uh, so for sometime we stuck with that, but, uh, eventually, like a proper optical depth field won over, uh, because of one important feature that was, uh, tilt shift. Uh, 'cause uh, we use a little bit of a, uh, we call speed driven development, uh, where you try to maximize acute aggression.
+
+And it turns out if, if you have this like cute little diorama and then you turn on a tilt shift, dove and everything looks even tinier, you just have this like, ah, reaction and uh, that just was sufficient to, to completely win over and move, move to a proper optical effect. But for that, we need to fix the artifacts.
+
+And, uh, I have to admit that I, I don't really actually understand dof, uh, at least the way it's presented. Usually in, in graphic literature, I kind of get the, uh, the path tracer optical part of it. But this kind of, uh, diagram is what comes to my mind when I think of dof, uh, from. Jor, Jorge Heena. Uh, and I just, I like the diagram.
+
+I think it's cool, and I can understand how each point kind of increases into a little disc based on its circle confusion, but I don't really understand how they should be occluding each other, or why, just like changing the slope slightly means that they blend against each other in a different way. Uh, and I, I, the, the original paper suggested that you can do brute force by sorting all the samples.
+
+So I tried to kind of treat it as an OIT problem, throwing a bunch of OIT algorithms at it, but I couldn't really. Get anything cool out of it. And I still really don't, don't, don't buy that it works, but it's a classic thing which does work. And that is you just jitter the image from multiple viewpoints and you use the accumulation buffer to, uh, to generate and a single picture out of like hundreds potentially.
+
+And then we can also do it, uh, a bit quicker by synthesizing those additional viewpoints by just, um. And doing a parle distortion of on top of the images you have generated and then filling in the detail. However, we can only generate one image, so, uh, the, our options are at the limit that we have to do pretty fancy reconstruction to, to do that.
+
+Uh, but I have tried a whole lot of things. Uh, I tried like, I think have a giant dof uh, hagel file, which had like 10, 10 different algorithm implantations. And this one's specifically about trying to synthesize the views. I found the whole feeling to be really difficult to actually achieve. And, uh, in general, like nothing really worked well and, uh, it doesn't seem like there's any algorithms that handle foreground, defocus well and actually run in real time.
+
+So, uh, I kind of came back, came back to the, uh, drawing board, and I figured like, okay, is it even possible to extract something cool out of screen space? Uh, and so what would a path Trace version of Dove look like, but using rain margin instead, because that's how I solve all the problems here. So. Uh, I, uh, simply use the array marcher by tracing tons and tons of rays in the same way that, uh, a path tracer would.
+
+So you sample additional points on top of your sensor slash ture, and then you kind of mirror them around the focal points and you can actually get an image like this. So it turns out that there is a lot of information in screen space that's, uh, you could use to get pretty good foreground, defocus.
+
+However, this was super slow. It was crashing all the caches and costing like a hundred milliseconds on a chunky GPU. So I need it to be spit up. Uh, but if you, if we look at, uh, from a, like, from the front and consider just the different arcs of the radial, uh, dove kernel, and you see what kind of race we trace within just at one slice, they all kind of trace similar information.
+
+They end up sampling the same points over and over again, which means we can, uh, prefe a bunch of data and reuse information between them. So what we do in the, the shade is that we, uh, work in those 1D radial slices of the, those kernel. Uh, we pfe all of the co c slash depth well, um, it can privilege deep depth values if that's what you work with.
+
+We pfe those CC values into local data share. Uh, and then, uh, we. Calculate all the intersections. So for each of the, uh, arrays, um, and each of the slopes, uh, we essentially find o and times M intersections. Uh, the math ends up being very similar because the, uh, within a single slice is just the slope of the array changing.
+
+Uh, so it's just a little bit of like an extra division per intersection. Uh, and we store per each ray has it intersected with the surface yet for each of those steps that we take the wide ray marching and we start as a ray mask, uh, as a bit mask, uh, for each of those, uh, ray slopes in vgpr. And then finding the actual intersection points is just, uh, a like first bit low, first bit high, uh, and then you can find out which is essentially the first intersection.
+
+Uh, and then we can also refine that using, uh, a second test. So now we have a way of do. Bulk rate marching, and it's essentially still the full rate marcher just optimized. So we can do a fun thing of, uh, visualizing how individual sub rays of that work, so you can actually see that this is quite similar to the accumulation buffer approach.
+
+But all of those views are just done by Ray marching. And so we get enough precision out of that little, uh, test and the, in the second intersection. So the camera is not moving here, I'm just, uh, nudging which, uh, Ray is being visualized. And if you combine 'em, all you get do essentially. So, uh, I guess we're done here and, uh, this works, right?
+
+And then, uh, we get this. It's like, uh, what is even going on here? So I thought I had something cool and, uh, it will work. But then artifacts, uh, appeared yet again. Uh, and this edge case, uh, was initially a bit difficult to find, uh, but appears because of, that's a pretty basic, uh, background, background reconstruction.
+
+When Ray travels, uh, we, uh, just used the last hit point that actually saw if it travels under the surface. And use that as the uh, uh, as the color. So in, on the left side, you can see that, uh, this essentially, 'cause it's kind of trailing artifact behind objects where you don't have information, which most of the time is actually fine.
+
+Uh, but, uh, in this specific edge case, when you have multiple arrays coming at different angles, so different of those 1D slices going behind the surface, they all end up having the same points. They all use the same fallback and that's, you end up just kinda sharpening just next to, uh, to an edge. And, uh, you can see it by just showing different angles of that.
+
+Uh, 1D slides. You can kind of see like something is rotating around those, the singular points that previously were, uh, sticking out. Uh, the sad thing is that I actually don't know how to fix it yet properly, at least not in a way Adobe, uh, performance. And we have a sort of hack. Uh, so what, uh, I found works sufficiently well for us is that when you actually find that intersection point, uh, you can see whether it's actually close to what we are trying to initially intersect.
+
+So you are trying to find insection close the, uh, focal point, and if that's, uh. Point you have actually found is somewhere far away from the focal point. It means the R has traveled under the surface and your intersection's actually not accurate. In that case, uh, I assume that well, it will be a blurry something.
+
+Uh, therefore I fall back to a, uh, just a pre blurred version of the background that the shader does, uh, just alongside. Of all the calculations, uh, and I haven't really had time to figure anything smarter, but, uh, this is sufficient of these for us because this artifact is still pretty rare and you can still get pretty good results out of it without any of the typical, uh, like, uh, aliasing issues.
+
+So like seeing where diff each, like each layer of the do, uh, split stuff from the others and you can get something quite creamy me.
+
+You can also throw typical optimizations that such as analyzing content of the image. Uh, so we detect, for example, which, um, uh, of the tiles can be done half resolution because of the low, uh, uh, COC variations within there, uh, which parts we need to be doing with, with full detail and which, uh, can be simplified by just doing a simple, like, background gutter, kind of like the, uh, unreal five presentation.
+
+And we also gonna use MIPS to pre-filter some of the data and, and get rid of the, some of the sharp, uh, like hotspots in noise. Uh, but it still is not free. It's not as sample efficient as some of the other approaches. Uh, it works for us because, um, uh, our dynamic range is fairly low, so we don't have any like super hot, uh, highlights and background like some sci-fi games might have.
+
+Uh, so for us it's fine. Uh, but in practice if you try to use it for a game with like very intense HDR, it might, you might find it as a bit unders sample, so it might be a bit of a situational thing. Uh, and in practice for us, we just. Pro the resulting noise of TEA and then at least in our case it works.
+
+But, uh, in other cases it might give you the typical, uh, ghosting. Uh, and for us it runs in roughly 1.3 to, uh, 1.5 milliseconds on a 2080 at 1440 B. So it's, uh, sufficient at least. Uh, and, uh, but in photo mode we also like crank up the settings because when you actually have the full tilt shift, need a few more samples to properly resolve it.
+
+Uh, and but to illustrate what we can get out of that, this is the, the version of what's costing a hundred milliseconds. And this is the version costing 1.3 milliseconds. Uh, which actually looks slightly better on some of the edge cases. 'cause you can see the pinching is gone. But otherwise it's actually same thing.
+
+In terms of code, uh, I was going to prefer like a nice version you can plug in into your code and, uh, it might come soon at some, at some point, but I just like essentially copy paste it one of our sheeters and dumped it into just, so if you wanna grab it, you'll, uh, it'll not work straight outta the box.
+
+Uh, same way you need to do some messaging, but at least like some of the ideas are there, you can just use it as a basic, as a reference. And it doesn't have any of the fancy multi resolution stuff, so it's gonna be slower than the version we have right now. Because that requires quite a complex, uh, pipeline, multiple compute traders analyzing all, all the content.
+
+Uh, and since we're moving down the, the graphics pipeline, or. To the end of the graph pipeline. Uh, it's talk about image formation. So you have generated a bunch of rgs and BS using all fancy lighting, fancy post processing, and so on. But how do it actually form an image? Like, uh, there's a bit of a discussion, uh, or debate about that.
+
+Do you model human perception and try to kind of synthesize something that human would see when looking at the picture? Uh, do you try to use, uh, go after photography and film, uh, but in practice. It rendering is its own art medium. You can do whatever the heck you want. It's eventually all about, uh, uh, evoking some kind of, um, uh, perception in, in, in a human being.
+
+Uh, just make sure to use actual conscious choices and not fall into traditional traps. And one of the traps you may fall into is, uh, this notorious six problem where, uh, if you apply a per channel. Tele mapping curve or display mapping curve to your image, uh, you'll most likely see those six colors popping up everywhere.
+
+And, uh, at the bottom you can see, uh, just clamping the colors you can apply, see applying rain hard and the typical ACEs curve and the right side of it where exposure increases is always the same. And the only thing which is special about this colors is they are corners of the SRGB cube. So if you send, see that in your pictures, it's not something you actually made as a choice.
+
+It's something that is an engineering choice of the color space that you're using. To, uh, deal with that. We use, uh, a disc display effort. That's, uh, this is a, uh, shameless plug, but I, I made this disclaim effort kind of around the same time anesthesias, uh, starting on, uh, tiny gls, uh, called the to map map face.
+
+And, uh, it is designed specifically to avoid this, uh, this issue. So instead of, uh, kind of allowing the current, the, the colors to saturate the extremes of the surgery cube, instead it shift. Towards white, uh, using, uh, path, uh, to white, which I consider it to be, uh, fairly neutral, but the whole thing is, is generally kind of, uh, opinionated so, and might or not might work for you.
+
+Um, but in terms of how you actually will plug that in, it's actually a very simple 3D dot that you apply after rain hard. Uh, and it's, uh, just kind of. Can fix your colors potentially. Uh, there's some caveats, uh, in that, uh, it only, uh, works with SRGB color. It doesn't do HDR R output. Uh, at least set the box, uh, and it is subjective to tune to my specific preferences.
+
+Uh, but if you want something bit more bit monitor and with similar characteristics, you might try, want to try, uh, a GX by choice vodka, which has some of, uh, similar characteristics. And, uh, just to illustrate some of the, uh, some of that in pictures, this is what happens if you just take the values, uh, the tri and you clamp it, you end up with this, uh, low yellow color that has been, uh, dubbed a rat piss.
+
+Uh. Uh, which shouldn't be there because if you just reduce the, the, the ratings values to the, to to levels where they don't clamp, it's actually doesn't have this yellow. But if you apply, uh, everyone's favorite ACEs, you have this layer yellow as well. Uh, and even if you use something fairly gentle, like the rain heart, uh, uh, operator, uh, you still end up with this kind of like shift towards this kinda sickly, unsaturated strange colors.
+
+And if you play. Tony Mcma face, you actually get something that kind of resembles those virgin colors, at least to some human perceptual systems. And, uh, that would be it. Uh, I think we have like maybe three minutes for questions and, uh, so thanks so much.
+
+And, and if we don't have enough time for questions, just uh, catch me afterwards and, uh, I'll, I'll, I'll answer everything. Okay. Please raise your hand and I'll come by.
+
+Thank you for the presentation. It was very interesting. Um, okay. So you've worked with Rust, right? Like, so, uh, what made you decide using rust over c plus plus? And how was your, uh, like, experience working with it? Uh, so for our game, I don't really imagine using anything other than rust, uh, because it is simple at the surface.
+
+But, uh, under the hood there's uh, lots of very complex, uh, chains of operations. Uh, we support things like infinites on the redo of animations. And all of those generators, uh, have just dozens upon dozens of systems that will be, uh, kind of a nightmare to keep track of. Uh, all of the generators are also fully deterministic, which means that we need to have this kind of precision that Rust is really famous for.
+
+And so this kind of harsh control. So some people might see, uh, using rust. As an impediment of iteration, we actually kind of see it as a prerequisite. And, uh, we haven't had a single memory corruption related crash in the entire development of the game, and that's not something I'm familiar with, uh, from plus, uh, so in, in our in practice for us using RAs has been absolute blast.
+
+And we also found out that you can get stuff rolling very, very quickly by using the, uh, the CR ecosystem. For example, uh, we use the, the ECS from the Bevy engine, uh, to like run all over our. Uh, gameplay logic, and there's a whole bunch of CRAs for all of our, uh, pipelines, uh, processing backgrounds and window interactions and so on.
+
+So, uh, it's, it's, it's kind of really a superpower. Like I'm used to just writing a permiss from scratch, but we just like collect CRAs quickly, move on, then rewrite what's important, and it's really a refreshing experience. Alright, any other questions? Please raise your hand.
+
+Uh, first off, great presentation. The passion comes off immensely, and you're quite good at explaining concepts. Um, I, uh, was kind of curious about your, uh, experiences with Restore. You mentioned that you felt that GI research GI was a bit overkill for your applications. Uh, first I'm curious why that's the case.
+
+Second, you mentioned you were doing some experimentation with the Restore di. How's that been going? Uh, so for research gi specifically, it's overkill for our case because the game is still mostly outdoors. Uh, some people are trying to kinda hack it to be indoors as well, but the simply because of the, uh, softness of the, of the sky and the sun, well, sun isn't very soft, but because of the.
+
+This presence of plenty of light outdoors, if you don't have lots of local lights, your variance on the, on the input on the Montecarlo process is actually just very low, and you don't need a lot of, uh, dinos machinery to, to deal with that. And when you're doing Montecarlo style GI calculations, uh, what you're really doing is just dealing with variants.
+
+So you have some kind of way to sample the, the I Radiance and some way to filter it. And three, restore was just too much for our needs. And so it comes with some, uh, fixed costs that we need to run to, to do the, uh, reservoir exchanges. And there those are just like a little bit too much memory traffic for the potato devices that we tried to run the game on.
+
+So in the end just wasn't a win. It would've been fine, but, uh, but uh, we didn't need it. That's, that's it. In terms of the restore di I have really only just started tinkering with it, uh, because we currently have a silly limit of like, you only get, uh, 42 light sources if you place additional ones. They don't only cast light and that's, uh, just a silly hack that we had to have to actually ship game.
+
+Uh, but so I'm looking into, uh. Using, uh, something like a light tree to, to accelerate the sampling of lights and then to, to throw that at restore di to actually do the, um, allow pixels to talk to each other and think, figure out which samples are actually relevant to their, uh, lighting. I have done some early tasks.
+
+Uh, there's a little bit too noisy for my taste. Uh, so I'll, I'll just be thinking with it. It's, uh, mildly promising, I suppose, but, so still I end up having a little bit too much variance, uh, from the initial test and I was anticipating, so it hasn't moved on very quickly yet. Alright, we have time for one more question.
+
+Uh, first of all, I just wanted to say it's a really great game and a really great presentation. Thank you. Uh, I'm just curious, when you're doing pot tracing, how many. S uh, bounces. Do you do, and do you also do maybe a radiance cache? So for, uh, path tracing, the only real path tracing we use in the game is for the reference mode.
+
+And then we just have something like three bounces. Because, because again, once again, because of the outdoor nature, we don't need more, don't need more. Uh, but for the game itself, it's not path tracing per se. It's more like, uh, I guess, uh, a single pass of final gathering is that, um. We just sample, we just should trace out sample radiance and feed them back.
+
+But there's a temporal component, which means that you essentially get like infinite bounces from it as well. So that's, that's, that's essentially that. It's not really about tracing. Alright. Thanks so much. Thank you.

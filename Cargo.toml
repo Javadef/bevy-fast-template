@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/*"]
+members = ["crates/*", "test_bevy"]
 
 # All crates share Bevy dependency to avoid duplicate compilation
 [workspace.dependencies]
@@ -24,8 +24,8 @@ bevy = { version = "0.15", default-features = false, features = [
     # Shader hot reloading (requires multi_threaded)
     "multi_threaded",
     "file_watcher",
-    # HDR for better lighting
-    "tonemapping_luts",
+    # HDR for better lighting - DISABLED: May trigger naga GLSL bug
+    # "tonemapping_luts",
 ] }
 
 # ============================================================================

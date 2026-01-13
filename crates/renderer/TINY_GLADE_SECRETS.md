@@ -13,18 +13,18 @@
 │                        TINY GLADE RENDERER PIPELINE                         │
 ├─────────────────────────────────────────────────────────────────────────────┤
 │                                                                             │
-│  ┌──────────────┐    ┌──────────────┐    ┌──────────────┐                  │
-│  │   GEOMETRY   │───▶│   LIGHTING   │───▶│    POST     │                  │
-│  │  (GPU-Driven)│    │   (Hybrid)   │    │ (Ray March) │                  │
-│  └──────────────┘    └──────────────┘    └──────────────┘                  │
-│         │                   │                   │                          │
-│         ▼                   ▼                   ▼                          │
-│  ┌──────────────┐    ┌──────────────┐    ┌──────────────┐                  │
-│  │    NITE      │    │  Shadows +   │    │    DoF +     │                  │
-│  │ (Culling/LOD)│    │   GI + AO    │    │  Tonemapping │                  │
-│  └──────────────┘    └──────────────┘    └──────────────┘                  │
+│  ┌──────────────┐    ┌──────────────┐    ┌──────────────┐                   │
+│  │   GEOMETRY   │───▶│   LIGHTING   │───▶│    POST     │                   │
+│  │  (GPU-Driven)│    │   (Hybrid)   │    │ (Ray March)  │                   │
+│  └──────────────┘    └──────────────┘    └──────────────┘                   │
+│         │                   │                   │                           │
+│         ▼                   ▼                   ▼                           │
+│  ┌──────────────┐    ┌──────────────┐    ┌──────────────┐                   │
+│  │    NITE      │    │  Shadows +   │    │    DoF +     │                   │
+│  │ (Culling/LOD)│    │   GI + AO    │    │  Tonemapping │                   │
+│  └──────────────┘    └──────────────┘    └──────────────┘                   │
 │                                                                             │
-│  KEY INSIGHT: Everything is ray marching. Shadows, GI, DoF, reflections.   │
+│  KEY INSIGHT: Everything is ray marching. Shadows, GI, DoF, reflections.    │
 │  They unified their approach around one core technique.                     │
 │                                                                             │
 └─────────────────────────────────────────────────────────────────────────────┘

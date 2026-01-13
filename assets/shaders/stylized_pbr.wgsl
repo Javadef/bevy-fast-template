@@ -21,10 +21,6 @@
 }
 #endif
 
-#ifdef MESHLET_MESH_MATERIAL_PASS
-#import bevy_pbr::meshlet_visibility_buffer_resolve::resolve_vertex_output
-#endif
-
 #ifdef OIT_ENABLED
 #import bevy_core_pipeline::oit::oit_draw
 #endif // OIT_ENABLED
@@ -49,17 +45,9 @@ fn quantize(x: f32, steps: f32) -> f32 {
 
 @fragment
 fn fragment(
-#ifdef MESHLET_MESH_MATERIAL_PASS
-    @builtin(position) frag_coord: vec4<f32>,
-#else
     in: VertexOutput,
     @builtin(front_facing) is_front: bool,
-#endif
 ) -> FragmentOutput {
-#ifdef MESHLET_MESH_MATERIAL_PASS
-    let in = resolve_vertex_output(frag_coord);
-    let is_front = true;
-#endif
 
 #ifdef VISIBILITY_RANGE_DITHER
     pbr_functions::visibility_range_dither(in.position, in.visibility_range_dither);
@@ -79,7 +67,7 @@ fn fragment(
     var out: FragmentOutput;
 
     // Compute regular PBR lighting (includes real light sources + shadow maps)
-    if (pbr_input.material.flags & STANDARD_MATERIAL_FLAGS_UNLIT_BIT) == 0u {
+    if ((pbr_input.material.flags & STANDARD_MATERIAL_FLAGS_UNLIT_BIT) == 0u) {
         out.color = apply_pbr_lighting(pbr_input);
 
         let a = out.color.a;
@@ -99,25 +87,25 @@ fn fragment(
         let l = max(luminance(rgb), 1e-4);
         let q = quantize(l, cel_bands);
         let intensity_scale = q / l;
-        rgb *= intensity_scale;
+        rgb = rgb * intensity_scale;
 
         // Fake AO: slightly darken from normal upness (helps contact feel)
         let up = clamp(pbr_input.N.y * 0.5 + 0.5, 0.2, 1.0);
         let ao = mix(1.0, up, ao_strength);
-        rgb *= mix(1.0, ao, ao_strength);
+        rgb = rgb * mix(1.0, ao, ao_strength);
 
         // Rim lighting
         let ndotv = clamp(dot(pbr_input.N, pbr_input.V), 0.0, 1.0);
         let rim = pow(1.0 - ndotv, rim_power) * rim_intensity;
-        rgb += rim * vec3<f32>(1.0, 0.9, 0.75);
+        rgb = rgb + rim * vec3<f32>(1.0, 0.9, 0.75);
 
         // SSS-like color bleeding in darker areas
         let shadowish = 1.0 - q;
-        rgb += sss_color * (shadowish * sss_intensity);
+        rgb = rgb + sss_color * (shadowish * sss_intensity);
 
         // Soft edge darkening
         let edge = pow(1.0 - ndotv, 6.0) * edge_strength;
-        rgb *= (1.0 - edge * 0.35);
+        rgb = rgb * (1.0 - edge * 0.35);
 
         // Saturation boost
         let lum = luminance(rgb);
@@ -134,7 +122,7 @@ fn fragment(
 
 #ifdef OIT_ENABLED
     let alpha_mode = pbr_input.material.flags & pbr_types::STANDARD_MATERIAL_FLAGS_ALPHA_MODE_RESERVED_BITS;
-    if alpha_mode != pbr_types::STANDARD_MATERIAL_FLAGS_ALPHA_MODE_OPAQUE {
+    if (alpha_mode != pbr_types::STANDARD_MATERIAL_FLAGS_ALPHA_MODE_OPAQUE) {
         oit_draw(in.position, out.color);
         discard;
     }

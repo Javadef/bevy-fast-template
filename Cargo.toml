@@ -2,57 +2,62 @@
 resolver = "2"
 members = ["crates/*", "test_bevy"]
 
-# All crates share Bevy dependency to avoid duplicate compilation
+# ============================================================================
+# TINY GLADE STYLE - Bevy ECS + Custom Vulkan Renderer
+# ============================================================================
+
+# Bevy - minimal features for windowing and input
 [workspace.dependencies]
 bevy = { version = "0.15", default-features = false, features = [
-    "default_font",
+    # Windowing (we need this for raw window handle)
     "bevy_winit",
-    "bevy_render",
-    "bevy_core_pipeline",
-    "bevy_sprite",
-    "bevy_text",
-    "bevy_ui",
-    # 3D rendering features for shader-based game
-    "bevy_pbr",
-    "bevy_gltf",
-    "bevy_scene",
-    # Asset loading
-    "bevy_asset",
-    # Platform-specific
+    # Multi-threading
+    "multi_threaded",
+    # Platform
     "x11",
     "wayland",
-    # Shader hot reloading (requires multi_threaded)
-    "multi_threaded",
-    "file_watcher",
-    # HDR for better lighting - DISABLED: May trigger naga GLSL bug
-    # "tonemapping_luts",
 ] }
+
+# Vulkan rendering (like Tiny Glade)
+ash = "0.38"                                    # Raw Vulkan bindings
+gpu-allocator = { version = "0.27", features = ["vulkan"] }  # GPU memory management
+
+# Window handle bridge
+raw-window-handle = "0.6"
+
+# Shader compilation - using naga (pure Rust, no native deps)
+naga = { version = "25.0", features = ["wgsl-in", "spv-out", "glsl-in"] }
+
+# Math (same as Bevy uses internally)
+glam = "0.29"
+bytemuck = { version = "1.18", features = ["derive"] }
+
+# BVH for software ray tracing (like Tiny Glade's obvhs)
+bvh = "0.9"
 
 # ============================================================================
 # COMPILE SPEED OPTIMIZATIONS
 # ============================================================================
 
 [profile.dev]
-opt-level = 0           # No optimization - fastest compile
-debug = "line-tables-only"  # Minimal debug info - faster linking
-incremental = true      # Enable incremental compilation
-codegen-units = 256     # More parallel codegen - faster compile, slower runtime
+opt-level = 0
+debug = "line-tables-only"
+incremental = true
+codegen-units = 256
 
 [profile.dev.package."*"]
-opt-level = 3           # Optimize dependencies - they rarely change
+opt-level = 3
 
-# Fast release for testing (not production)
 [profile.release-fast]
 inherits = "release"
-lto = "thin"            # Faster than full LTO
+lto = "thin"
 codegen-units = 16
 
 [profile.release]
 lto = "fat"
 codegen-units = 1
 strip = true
-panic = "abort"         # No unwinding - smaller/faster
+panic = "abort"
 
-# CPU-specific optimizations
 [profile.release.build-override]
 opt-level = 3

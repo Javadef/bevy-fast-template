@@ -6,9 +6,11 @@ use game_core::GameSettings;
 use plugins::GamePlugin;
 
 fn main() {
-    // Load settings and set graphics backend before app starts
-    let settings = GameSettings::load();
-    std::env::set_var("WGPU_BACKEND", settings.graphics_backend.env_value());
+    // Load settings
+    let settings = GameSettings::load_or_default();
+    
+    // We're using custom Vulkan renderer now, no need for WGPU_BACKEND
+    let _ = settings; // Settings will be used later for renderer configuration
     
     App::new()
         .add_plugins(GamePlugin)

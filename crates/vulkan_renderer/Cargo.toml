@@ -1,0 +1,27 @@
+[package]
+name = "vulkan_renderer"
+version = "0.1.0"
+edition = "2021"
+description = "Custom Vulkan renderer - Tiny Glade style (ash + HLSL)"
+
+[dependencies]
+# Vulkan
+ash = { workspace = true }
+gpu-allocator = { workspace = true }
+raw-window-handle = { workspace = true }
+
+# Shader compilation (WGSL/GLSL → SPIR-V)
+naga = { workspace = true }
+
+# Math
+glam = { workspace = true }
+bytemuck = { workspace = true }
+
+# BVH for ray tracing
+bvh = { workspace = true }
+
+# Logging
+log = "0.4"
+
+# Error handling
+thiserror = "2.0"

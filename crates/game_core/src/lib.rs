@@ -1,10 +1,8 @@
-//! Core game types - SIMPLIFIED
+//! Core game types - For Custom Vulkan Renderer
 //! 
-//! Only the essentials to get StylizedMaterial working.
+//! Simple ECS components and settings. Rendering handled by vulkan_renderer.
 
 use bevy::prelude::*;
-use bevy::render::render_resource::{AsBindGroup, ShaderRef};
-use bevy::asset::Asset;
 use std::fs;
 use std::path::PathBuf;
 
@@ -48,212 +46,202 @@ impl Default for GameSettings {
 impl GameSettings {
     pub fn config_path() -> PathBuf {
         std::env::current_exe()
-            .ok()
-            .and_then(|p| p.parent().map(|p| p.to_path_buf()))
+            .unwrap_or_else(|_| PathBuf::from("."))
+            .parent()
+            .map(|p| p.to_path_buf())
             .unwrap_or_else(|| PathBuf::from("."))
             .join("settings.json")
     }
     
-    pub fn load() -> Self {
+    pub fn load_or_default() -> Self {
         let path = Self::config_path();
+        
         if path.exists() {
-            fs::read_to_string(&path)
-                .ok()
-                .and_then(|s| serde_json::from_str(&s).ok())
-                .unwrap_or_default()
-        } else {
-            Self::default()
+            if let Ok(content) = fs::read_to_string(&path) {
+                if let Ok(settings) = serde_json::from_str(&content) {
+                    return settings;
+                }
+            }
+        }
+        
+        let settings = Self::default();
+        settings.save();
+        settings
+    }
+    
+    pub fn save(&self) {
+        if let Ok(content) = serde_json::to_string_pretty(self) {
+            let _ = fs::write(Self::config_path(), content);
         }
     }
 }
 
 // ============================================================================
-// RESOURCES
+// CAMERA CONTROLLER
 // ============================================================================
 
-#[derive(Resource, Default)]
-pub struct GameTime {
-    pub elapsed: f32,
-}
-
-#[derive(Resource)]
-pub struct FpsCounter {
-    pub fps: f32,
-    pub frame_count: u32,
-    pub timer: f32,
-    pub avg_frame_time_ms: f32,
-}
-
-impl Default for FpsCounter {
-    fn default() -> Self {
-        Self {
-            fps: 0.0,
-            frame_count: 0,
-            timer: 0.0,
-            avg_frame_time_ms: 0.0,
-        }
-    }
-}
-
-#[derive(Resource, Default)]
-pub struct UiSettings {
-    pub show_performance: bool,
-}
-
-#[derive(Resource, Default)]
-pub struct DragState {
-    pub is_dragging: bool,
-}
-
-#[derive(Resource)]
-pub struct PendingSettings {
-    pub settings: GameSettings,
-}
-
-impl Default for PendingSettings {
-    fn default() -> Self {
-        Self {
-            settings: GameSettings::load(),
-        }
-    }
-}
-
-// ============================================================================
-// CAMERA COMPONENTS
-// ============================================================================
-
-#[derive(Component)]
-pub struct OrbitCamera {
-    pub focus: Vec3,
-    pub radius: f32,
-    pub pitch: f32,
-    pub yaw: f32,
-    pub target_focus: Vec3,
-    pub target_radius: f32,
-    pub target_pitch: f32,
-    pub target_yaw: f32,
-}
-
-impl Default for OrbitCamera {
-    fn default() -> Self {
-        let focus = Vec3::ZERO;
-        let radius = 15.0;
-        let pitch = 0.6;
-        let yaw = 0.785;
-        Self {
-            focus,
-            radius,
-            pitch,
-            yaw,
-            target_focus: focus,
-            target_radius: radius,
-            target_pitch: pitch,
-            target_yaw: yaw,
-        }
-    }
-}
-
-#[derive(Component)]
+#[derive(Component, Debug)]
 pub struct CameraController {
+    pub orbit_center: Vec3,
+    pub distance: f32,
+    pub yaw: f32,
+    pub pitch: f32,
     pub orbit_speed: f32,
     pub zoom_speed: f32,
-    pub smoothing: f32,
-    pub min_radius: f32,
-    pub max_radius: f32,
-    pub min_pitch: f32,
-    pub max_pitch: f32,
+    pub min_distance: f32,
+    pub max_distance: f32,
+    pub keyboard_orbit_speed: f32,
 }
 
 impl Default for CameraController {
     fn default() -> Self {
         Self {
-            orbit_speed: 0.001,  // Very slow for Parsec
-            zoom_speed: 0.15,    // Gentle zoom
-            smoothing: 0.12,
-            min_radius: 5.0,
-            max_radius: 50.0,
-            min_pitch: 0.2,     // Prevent looking straight down
-            max_pitch: 1.4,     // Prevent looking straight up
+            orbit_center: Vec3::ZERO,
+            distance: 10.0,
+            yaw: 0.0,
+            pitch: 0.3,
+            orbit_speed: 0.001,
+            zoom_speed: 0.5,
+            min_distance: 1.0,
+            max_distance: 50.0,
+            keyboard_orbit_speed: 1.5,
         }
     }
 }
 
-// ============================================================================
-// STYLIZED MATERIAL - THE MAIN FEATURE
-// ============================================================================
-
-use bevy::pbr::{ExtendedMaterial, MaterialExtension, StandardMaterial};
-use bevy::render::render_resource::ShaderType;
-
-/// Path to the stylized PBR shader
-pub const STYLIZED_PBR_SHADER_PATH: &str = "shaders/stylized_pbr.wgsl";
-
-/// GPU uniform data for stylized extension
-#[derive(Clone, Copy, Debug, Default, ShaderType)]
-pub struct StylizedParams {
-    /// x: cel_bands, y: rim_power, z: rim_intensity, w: sss_intensity
-    pub style_params: Vec4,
-    /// x: sss_r, y: sss_g, z: sss_b, w: ao_strength
-    pub sss_params: Vec4,
-    /// x: edge_strength, y: unused, z: saturation, w: unused
-    pub outline_params: Vec4,
+impl CameraController {
+    pub fn compute_transform(&self) -> Transform {
+        let rotation = Quat::from_euler(EulerRot::YXZ, self.yaw, self.pitch, 0.0);
+        let offset = rotation * Vec3::new(0.0, 0.0, self.distance);
+        let position = self.orbit_center + offset;
+        
+        Transform::from_translation(position).looking_at(self.orbit_center, Vec3::Y)
+    }
 }
 
-#[derive(Asset, TypePath, AsBindGroup, Debug, Clone)]
-pub struct StylizedExtension {
-    #[uniform(100)]
-    pub params: StylizedParams,
+// ============================================================================
+// STYLIZED MATERIAL DATA
+// ============================================================================
+
+/// Material parameters for cel-shading (CPU-side data for Vulkan renderer)
+#[derive(Debug, Clone, Copy)]
+pub struct StylizedMaterialData {
+    pub base_color: [f32; 4],
+    pub shadow_color: [f32; 4],
+    pub shadow_threshold: f32,
+    pub shadow_smoothness: f32,
+    pub rim_power: f32,
+    pub rim_intensity: f32,
 }
 
-impl Default for StylizedExtension {
+impl Default for StylizedMaterialData {
     fn default() -> Self {
         Self {
-            params: StylizedParams {
-                style_params: Vec4::new(4.0, 3.0, 0.4, 0.6),
-                sss_params: Vec4::new(1.0, 0.6, 0.4, 0.5),
-                outline_params: Vec4::new(0.3, 0.0, 1.25, 0.0),
-            },
+            base_color: [0.8, 0.6, 0.4, 1.0],      // Warm beige
+            shadow_color: [0.3, 0.25, 0.35, 1.0],  // Cool purple-gray
+            shadow_threshold: 0.3,
+            shadow_smoothness: 0.1,
+            rim_power: 3.0,
+            rim_intensity: 0.4,
         }
     }
 }
 
-impl MaterialExtension for StylizedExtension {
-    fn fragment_shader() -> ShaderRef {
-        STYLIZED_PBR_SHADER_PATH.into()
-    }
+// ============================================================================
+// MESH DATA
+// ============================================================================
 
-    fn deferred_fragment_shader() -> ShaderRef {
-        STYLIZED_PBR_SHADER_PATH.into()
+/// Simple vertex format for the Vulkan renderer
+#[repr(C)]
+#[derive(Debug, Clone, Copy, bytemuck::Pod, bytemuck::Zeroable)]
+pub struct Vertex {
+    pub position: [f32; 3],
+    pub normal: [f32; 3],
+    pub uv: [f32; 2],
+}
+
+/// Simple mesh data
+pub struct MeshData {
+    pub vertices: Vec<Vertex>,
+    pub indices: Vec<u32>,
+}
+
+impl MeshData {
+    /// Create a simple cube mesh
+    pub fn cube(size: f32) -> Self {
+        let h = size * 0.5;
+        
+        // Vertices with positions, normals, and UVs
+        let vertices = vec![
+            // Front face
+            Vertex { position: [-h, -h,  h], normal: [0.0, 0.0, 1.0], uv: [0.0, 0.0] },
+            Vertex { position: [ h, -h,  h], normal: [0.0, 0.0, 1.0], uv: [1.0, 0.0] },
+            Vertex { position: [ h,  h,  h], normal: [0.0, 0.0, 1.0], uv: [1.0, 1.0] },
+            Vertex { position: [-h,  h,  h], normal: [0.0, 0.0, 1.0], uv: [0.0, 1.0] },
+            // Back face
+            Vertex { position: [ h, -h, -h], normal: [0.0, 0.0, -1.0], uv: [0.0, 0.0] },
+            Vertex { position: [-h, -h, -h], normal: [0.0, 0.0, -1.0], uv: [1.0, 0.0] },
+            Vertex { position: [-h,  h, -h], normal: [0.0, 0.0, -1.0], uv: [1.0, 1.0] },
+            Vertex { position: [ h,  h, -h], normal: [0.0, 0.0, -1.0], uv: [0.0, 1.0] },
+            // Top face
+            Vertex { position: [-h,  h,  h], normal: [0.0, 1.0, 0.0], uv: [0.0, 0.0] },
+            Vertex { position: [ h,  h,  h], normal: [0.0, 1.0, 0.0], uv: [1.0, 0.0] },
+            Vertex { position: [ h,  h, -h], normal: [0.0, 1.0, 0.0], uv: [1.0, 1.0] },
+            Vertex { position: [-h,  h, -h], normal: [0.0, 1.0, 0.0], uv: [0.0, 1.0] },
+            // Bottom face
+            Vertex { position: [-h, -h, -h], normal: [0.0, -1.0, 0.0], uv: [0.0, 0.0] },
+            Vertex { position: [ h, -h, -h], normal: [0.0, -1.0, 0.0], uv: [1.0, 0.0] },
+            Vertex { position: [ h, -h,  h], normal: [0.0, -1.0, 0.0], uv: [1.0, 1.0] },
+            Vertex { position: [-h, -h,  h], normal: [0.0, -1.0, 0.0], uv: [0.0, 1.0] },
+            // Right face
+            Vertex { position: [ h, -h,  h], normal: [1.0, 0.0, 0.0], uv: [0.0, 0.0] },
+            Vertex { position: [ h, -h, -h], normal: [1.0, 0.0, 0.0], uv: [1.0, 0.0] },
+            Vertex { position: [ h,  h, -h], normal: [1.0, 0.0, 0.0], uv: [1.0, 1.0] },
+            Vertex { position: [ h,  h,  h], normal: [1.0, 0.0, 0.0], uv: [0.0, 1.0] },
+            // Left face
+            Vertex { position: [-h, -h, -h], normal: [-1.0, 0.0, 0.0], uv: [0.0, 0.0] },
+            Vertex { position: [-h, -h,  h], normal: [-1.0, 0.0, 0.0], uv: [1.0, 0.0] },
+            Vertex { position: [-h,  h,  h], normal: [-1.0, 0.0, 0.0], uv: [1.0, 1.0] },
+            Vertex { position: [-h,  h, -h], normal: [-1.0, 0.0, 0.0], uv: [0.0, 1.0] },
+        ];
+        
+        let indices = vec![
+            0, 1, 2, 2, 3, 0,       // front
+            4, 5, 6, 6, 7, 4,       // back
+            8, 9, 10, 10, 11, 8,    // top
+            12, 13, 14, 14, 15, 12, // bottom
+            16, 17, 18, 18, 19, 16, // right
+            20, 21, 22, 22, 23, 20, // left
+        ];
+        
+        Self { vertices, indices }
+    }
+    
+    /// Create a ground plane
+    pub fn plane(size: f32) -> Self {
+        let h = size * 0.5;
+        
+        let vertices = vec![
+            Vertex { position: [-h, 0.0, -h], normal: [0.0, 1.0, 0.0], uv: [0.0, 0.0] },
+            Vertex { position: [ h, 0.0, -h], normal: [0.0, 1.0, 0.0], uv: [1.0, 0.0] },
+            Vertex { position: [ h, 0.0,  h], normal: [0.0, 1.0, 0.0], uv: [1.0, 1.0] },
+            Vertex { position: [-h, 0.0,  h], normal: [0.0, 1.0, 0.0], uv: [0.0, 1.0] },
+        ];
+        
+        let indices = vec![0, 1, 2, 2, 3, 0];
+        
+        Self { vertices, indices }
     }
 }
 
-/// The main StylizedMaterial type - extends StandardMaterial with cel-shading
-pub type StylizedMaterial = ExtendedMaterial<StandardMaterial, StylizedExtension>;
+// ============================================================================
+// SCENE OBJECT (for Vulkan renderer)
+// ============================================================================
 
-/// Helper function to create a stylized material with custom parameters
-pub fn stylized_with_params(
-    base_color: [f32; 4],
-    cel_bands: f32,
-    rim_power: f32,
-    rim_intensity: f32,
-    sss_intensity: f32,
-    sss_color: [f32; 3],
-    ao_strength: f32,
-) -> StylizedMaterial {
-    ExtendedMaterial {
-        base: StandardMaterial {
-            base_color: Color::srgba(base_color[0], base_color[1], base_color[2], base_color[3]),
-            perceptual_roughness: 0.85,
-            metallic: 0.0,
-            reflectance: 0.25,
-            ..Default::default()
-        },
-        extension: StylizedExtension {
-            params: StylizedParams {
-                style_params: Vec4::new(cel_bands, rim_power, rim_intensity, sss_intensity),
-                sss_params: Vec4::new(sss_color[0], sss_color[1], sss_color[2], ao_strength),
-                outline_params: Vec4::new(0.35, 0.0, 1.25, 0.0),
-            },
-        },
-    }
+/// An object in the scene to be rendered
+#[derive(Component)]
+pub struct SceneObject {
+    pub mesh_data: MeshData,
+    pub material: StylizedMaterialData,
+    pub transform: Transform,
 }

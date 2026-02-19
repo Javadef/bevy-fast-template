@@ -3,10 +3,10 @@ name = "plugins"
 version = "0.1.0"
 edition = "2021"
 
-# Plugin registration - wires systems to Bevy app
-# Changes here are rare after initial setup
+# Plugin registration - wires Vulkan renderer to Bevy app
 
 [dependencies]
 bevy = { workspace = true }
 game_core = { path = "../game_core" }
-systems = { path = "../systems" }
+vulkan_renderer = { path = "../vulkan_renderer" }
+raw-window-handle = { workspace = true }

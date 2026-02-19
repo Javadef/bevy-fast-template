@@ -3,9 +3,7 @@ name = "systems"
 version = "0.1.0"
 edition = "2021"
 
-# ECS Systems only - isolated from plugin registration
-# Changing a system recompiles only this crate + app
+# DEPRECATED - systems moved to plugins crate
 
 [dependencies]
-bevy = { workspace = true }
-game_core = { path = "../game_core" }
+# No dependencies - empty stub

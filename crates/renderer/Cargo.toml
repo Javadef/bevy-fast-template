@@ -2,30 +2,11 @@
 name = "renderer"
 version = "0.1.0"
 edition = "2021"
-description = "Custom stylized renderer - Tiny Glade style"
+description = "DEPRECATED - Use vulkan_renderer instead"
 
-# Custom render pipeline with SSAO, soft shadows, outlines, and painterly post-processing
-# Includes XeGTAO (Intel GTAO) and FidelityFX (AMD) algorithm implementations
+# This crate is deprecated and kept only for backward compatibility
 
 [dependencies]
-bevy = { workspace = true }
+# No dependencies - empty stub
 
-# GPU Memory Management
-gpu-allocator = "0.27"
-
-# Math utilities for GTAO/FFX algorithms
-glam = "0.29"
-bytemuck = { version = "1.18", features = ["derive"] }
-
-# Texture compression (BC/DXT for assets)
-image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
-ddsfile = "0.5"
-
-# Shader preprocessing (for XeGTAO/FFX shader variants)
-naga_oil = "0.16"
-
-[features]
-default = ["xegtao", "fidelityfx"]
-xegtao = []        # Intel XeGTAO - Ground Truth Ambient Occlusion
-fidelityfx = []    # AMD FidelityFX - FSR, CACAO, Denoiser, etc.
 
